@@ -1,30 +1,35 @@
-import React from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-import { decrement, increment } from './redux/slices/counterSlice'
+import React, { Fragment } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { routes } from './routes' 
+import DefaultComponent from './components/DefaultComponent/DefaultComponent'
 
-function App() {
-  const count = useSelector((state) => state.counter.value)
-  const dispatch = useDispatch()
-
+const App = () => {
   return (
     <div>
-      <div>
-        <button style={{backgroundColor: 'red'}}
-          aria-label="Increment value"
-          onClick={() => dispatch(increment())}
-        >
-          Increment
-        </button>
-        <span>{count}</span>
-        <button
-          aria-label="Decrement value"
-          onClick={() => dispatch(decrement())}
-        >
-          Decrement
-        </button>
-      </div>
+      <BrowserRouter>
+        <Routes>
+          {routes.map((route) => { // Dùng map{} do có logic trước khi return JSX
+
+            // const pageUrl = route.page;   -    property element nhận vào 1 Component (Tên component bắt đầu bằng chữ hoa)
+            //                               -    camelCase đặt tên cho HTML element / biến thông thường
+            const PageUrl = route.page;
+
+            const Layout = route.isShowHeader ? DefaultComponent : Fragment
+            return (
+              <Route key={route.path} path={route.path} element={
+                // Đưa Header vào DefaultComponent sau đó để DefaultComponent bọc PageUrl
+                // PageUrl là children property của Layout - DefaultComponent
+                <Layout>  
+                  <PageUrl />
+                </Layout>
+              } />
+            )
+          })}
+        </Routes>
+      </BrowserRouter>
+
     </div>
   )
 }
 
-export default App;
+export default App
